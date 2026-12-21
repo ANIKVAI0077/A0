@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07583f">
+<title>ভোটার স্লিপ স্টুডিও | প্রফেশনাল</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script defer src="script.js"></script>
+</head>
+<body>
+<header class="header"><a class="brand" href="#"><span class="brand-logo">VS</span><span><b>ভোটার স্লিপ স্টুডিও</b><small>স্মার্ট তালিকা ব্যবস্থাপনা</small></span></a><div class="header-actions"><button class="btn btn-glass" id="backupBtn">ব্যাকআপ</button><button class="btn btn-glass" id="restoreBtn">রিস্টোর</button><input id="restoreFile" type="file" accept=".json" hidden></div></header>
+<main class="container">
+<section class="welcome"><div><span class="eyebrow">PROFESSIONAL VOTER SLIP WORKSPACE</span><h1>ভোটার তালিকা ও স্লিপ ম্যানেজার</h1><p>PDF থেকে তথ্য পড়ুন, যাচাই করুন এবং পছন্দের ডিজাইনে A4 স্লিপ তৈরি করুন।</p></div><div class="welcome-symbol">▤</div></section>
+<section class="metric-grid"><div class="metric"><span>মোট রেকর্ড</span><b id="total">০</b><small>সংরক্ষিত ভোটার</small></div><div class="metric"><span>যাচাইকৃত</span><b id="verified">০</b><small>ম্যানুয়ালি নিশ্চিত</small></div><div class="metric"><span>নির্বাচিত</span><b id="selectedCount">০</b><small>স্লিপে অন্তর্ভুক্ত</small></div></section>
+
+<section class="panel" id="importPanel"><div class="panel-title"><span class="number">১</span><div><h2>ভোটার তালিকা PDF স্ক্যান</h2><p>টেক্সট PDF ও ছবি/স্ক্যান PDF—দুই ধরনের ফাইল পড়ার চেষ্টা করবে</p></div></div>
+<div class="upload-area"><label class="upload-card" for="pdfInput"><span class="upload-symbol">PDF</span><b>PDF ফাইল নির্বাচন করুন</b><small>একটি PDF • একাধিক পৃষ্ঠা সমর্থিত</small><span class="upload-cta">ফাইল নির্বাচন</span><input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden></label><label class="upload-card alt" for="csvInput"><span class="upload-symbol">CSV</span><b>CSV ফাইল আমদানি</b><small>আগে থেকে সাজানো তালিকা</small><span class="upload-cta">CSV নির্বাচন</span><input id="csvInput" type="file" accept=".csv,text/csv" hidden></label></div>
+<div class="scan-options"><label>স্ক্যানের মান<select id="ocrQuality"><option value="1.5">দ্রুত (১.৫×)</option><option value="2" selected>স্বাভাবিক (২×)</option><option value="2.5">উচ্চ (২.৫× — ধীর)</option></select></label><label class="check"><input type="checkbox" id="ocrForce"> সব পৃষ্ঠায় OCR চালান</label></div>
+<div class="progress-box"><div class="progress-track"><i id="progress"></i></div><div class="progress-line"><span id="scanStatus">কোনো ফাইল নির্বাচন করা হয়নি।</span><b id="progressText">০%</b></div></div>
+<div class="notice"><b>গুরুত্বপূর্ণ:</b> PDF-এর ফরম্যাট ও স্ক্যানের মানভেদে OCR ভুল করতে পারে। স্বয়ংক্রিয়ভাবে পাওয়া তথ্যকে চূড়ান্ত ধরে নেবেন না—নাম, ভোটার নম্বর ও ঠিকানা রেকর্ড ধরে যাচাই করুন। স্ক্যানটি আপনার ব্রাউজারেই প্রসেস হয়; এই অ্যাপ কোনো সার্ভারে PDF আপলোড করে না।</div>
+<div class="ocr-review"><div class="subhead"><h3>PDF থেকে পাওয়া কাঁচা লেখা</h3><div><button class="btn btn-small btn-outline" id="copyText">লেখা কপি</button><button class="btn btn-small btn-outline" id="parseText">লেখা থেকে রেকর্ড তৈরি</button></div></div><textarea id="rawText" rows="7" placeholder="PDF থেকে পাওয়া লেখা এখানে দেখা যাবে। প্রয়োজনে ভুল OCR লেখা ঠিক করে ‘লেখা থেকে রেকর্ড তৈরি’ চাপুন।"></textarea></div>
+</section>
+
+<section class="panel"><div class="panel-title"><span class="number">২</span><div><h2>স্লিপের শিরোনাম ও প্রার্থীর তথ্য</h2><p>তথ্য বদলালেই প্রিভিউ সঙ্গে সঙ্গে আপডেট হবে</p></div></div>
+<div class="fields">
+<label>নির্বাচনের শিরোনাম<input id="electionTitle" value="জাতীয় সংসদ নির্বাচন"></label>
+<label>প্রার্থীর নাম<input id="candidateName" value="আতুল মোস্তফা সোহেল সাপ"></label>
+<label>পদ / পরিচয়<input id="candidatePosition" value="চেয়ারম্যান পদপ্রার্থী"></label>
+<label>মার্কার / প্রতীকের নাম<input id="symbolName" value="আনারস মার্কায় ভোট দিন"></label>
+<label class="full">স্লোগান<input id="slogan" value="সং, যোগ্য ও জনবান্ধব প্রার্থীকে জয়যুক্ত করুন"></label>
+<label>ভোটকেন্দ্র<input id="center" value="সৈয়দ সয়া উদ্দিন হাই স্কুল এন্ড কলেজ"></label>
+<label>ভোটের তারিখ<input id="voteDate" placeholder="যেমন: ১২ ফেব্রুয়ারি ২০২৭"></label>
+<label class="full">ভোটার এলাকার পরিচয়<input id="area" value="কড়রা (২৪৩৮), ওয়ার্ড নং-৮, নোয়াপাড়া, মাধবপুর"></label>
+<label class="full">নিচের অতিরিক্ত বার্তা<input id="footer" value="আপনার মূল্যবান ভোট দিন"></label>
+</div>
+<div class="photo-row"><label class="photo-input"><span>প্রার্থীর ছবি</span><input id="candidatePhoto" type="file" accept="image/*"><small>ছবি নির্বাচন করুন</small></label><label class="photo-input"><span>মার্কার / প্রতীকের ছবি</span><input id="symbolPhoto" type="file" accept="image/*"><small>ছবি নির্বাচন করুন</small></label><button class="btn btn-outline" id="clearPhotos">ছবি সরান</button></div>
+</section>
+
+<section class="panel"><div class="panel-title"><span class="number">৩</span><div><h2>স্লিপ ডিজাইন ও পেজ সেটিংস</h2><p>ডিজাইন নির্বাচন করলেই নিচের প্রিভিউ বদলে যাবে</p></div></div>
+<div class="design-options">
+<label class="design-choice"><input type="radio" name="design" value="reference" checked><span class="design-mini reference-mini"><i></i><b></b><em></em></span><strong>রেফারেন্স ক্লাসিক</strong><small>আপনার দেওয়া নমুনার মতো</small></label>
+<label class="design-choice"><input type="radio" name="design" value="green"><span class="design-mini green-mini"><i></i><b></b><em></em></span><strong>সবুজ প্রফেশনাল</strong><small>সবুজ হেডার ও বর্ডার</small></label>
+<label class="design-choice"><input type="radio" name="design" value="minimal"><span class="design-mini minimal-mini"><i></i><b></b><em></em></span><strong>মিনিমাল</strong><small>পরিষ্কার সাদা ডিজাইন</small></label>
+<label class="design-choice"><input type="radio" name="design" value="formal"><span class="design-mini formal-mini"><i></i><b></b><em></em></span><strong>ফরমাল</strong><small>ধূসর ও নেভি টোন</small></label>
+</div>
+<div class="settings-grid"><label>প্রতি পাতায় স্লিপ<select id="perPage"><option value="1">১টি বড়</option><option value="2">২টি</option><option value="4">৪টি</option><option value="6">৬টি</option><option value="8">৮টি</option><option value="10" selected>১০টি (A4)</option></select></label><label>লেখার আকার<select id="fontScale"><option value="small">ছোট</option><option value="normal" selected>মাঝারি</option><option value="large">বড়</option></select></label><label>প্রিন্ট পেজ<select id="paper"><option value="a4" selected>A4</option><option value="letter">Letter</option></select></label><label>স্লিপের ক্রম<select id="sortOrder"><option value="serial">ক্রমিক নম্বর</option><option value="name">নাম অনুযায়ী</option></select></label></div>
+</section>
+
+<section class="panel"><div class="panel-title"><span class="number">৪</span><div><h2>ভোটার তথ্য যোগ ও সম্পাদনা</h2><p>নতুন রেকর্ড হাতে যোগ করুন অথবা OCR ফলাফল ঠিক করুন</p></div></div>
+<form id="addForm" class="fields">
+<label>ভোটারের নাম<input name="name" required placeholder="পূর্ণ নাম"></label><label>ভোটার নম্বর<input name="voterNo" placeholder="ভোটার নম্বর"></label>
+<label>পিতা / স্বামীর নাম<input name="father" placeholder="নাম"></label><label>মাতার নাম<input name="mother" placeholder="নাম"></label>
+<label>জন্ম তারিখ<input name="dob" placeholder="দিন/মাস/বছর"></label><label>ঠিকানা<input name="address" placeholder="গ্রাম, ইউনিয়ন, উপজেলা"></label>
+<div class="full"><button class="btn btn-primary" type="submit">＋ ভোটার যোগ করুন</button></div></form>
+</section>
+
+<section class="panel"><div class="panel-title"><span class="number">৫</span><div><h2>ভোটার তালিকা</h2><p>সার্চ, যাচাই, নির্বাচন ও সম্পাদনা</p></div></div>
+<div class="table-tools"><input id="search" placeholder="নাম / ভোটার নম্বর / পিতা / ঠিকানা খুঁজুন"><select id="filter"><option value="all">সব রেকর্ড</option><option value="verified">যাচাইকৃত</option><option value="pending">যাচাই বাকি</option></select><button class="btn btn-outline" id="selectVisible">দেখানো সব নির্বাচন</button></div>
+<div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="selectAll"></th><th>ক্রম</th><th>ভোটারের নাম</th><th>ভোটার নম্বর</th><th>পিতা / স্বামী</th><th>ঠিকানা</th><th>যাচাই</th><th>কাজ</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="empty">কোনো তথ্য নেই। PDF / CSV আমদানি করুন অথবা হাতে যোগ করুন।</td></tr></tbody></table></div><div class="table-bottom"><span id="listInfo">০টি রেকর্ড</span><div><button class="btn btn-outline btn-small" id="prev">আগের</button><button class="btn btn-outline btn-small" id="next">পরের</button><button class="btn btn-outline btn-small" id="csvExport">CSV এক্সপোর্ট</button></div></div>
+</section>
+
+<section class="panel preview-panel"><div class="panel-title"><span class="number">৬</span><div><h2>লাইভ স্লিপ প্রিভিউ</h2><p>নির্বাচিত ডিজাইন অনুযায়ী স্লিপের নমুনা</p></div></div><div class="preview-actions"><label class="check"><input id="onlySelected" type="checkbox"> শুধু নির্বাচিত ভোটার</label><span id="previewInfo">০টি স্লিপ</span><button class="btn btn-primary" id="print">⎙ প্রিন্ট / PDF ডাউনলোড</button></div><div id="preview" class="preview-page"><div class="empty">প্রিভিউ দেখতে ভোটার যোগ করুন।</div></div><div class="notice">প্রিন্ট বাটনে চাপ দিয়ে প্রিন্ট ডায়ালগে “Save as PDF” নির্বাচন করলে PDF পাওয়া যাবে। স্লিপের তথ্য কেবল রেকর্ডভিত্তিক পরিচিতি ও ভোটকেন্দ্রের তথ্য হিসেবে ব্যবহার করুন।</div></section>
+<footer>ভোটার স্লিপ স্টুডিও <span>•</span> লোকাল-ফার্স্ট ডেটা প্রসেসিং</footer>
+</main>
+<dialog id="editModal"><form id="editForm"><div class="modal-head"><h2>ভোটারের তথ্য সম্পাদনা</h2><button type="button" class="x" id="closeModal">×</button></div><input type="hidden" name="id"><div class="fields"><label>নাম<input name="name" required></label><label>ভোটার নম্বর<input name="voterNo"></label><label>পিতা / স্বামী<input name="father"></label><label>মাতা<input name="mother"></label><label>জন্ম তারিখ<input name="dob"></label><label>ঠিকানা<input name="address"></label><label class="check full"><input type="checkbox" name="verified"> তথ্য যাচাই করা হয়েছে</label></div><div class="modal-actions"><button type="button" class="btn btn-outline" id="cancelEdit">বাতিল</button><button class="btn btn-primary">সংরক্ষণ</button></div></form></dialog>
+<div id="toast" class="toast"></div>
+</body></html>
